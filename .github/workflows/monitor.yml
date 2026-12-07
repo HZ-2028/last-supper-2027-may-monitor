@@ -8,12 +8,14 @@ on:
     - cron: "30,35,40,45,50,55 10 * * 3"
     - cron: "0,5,10,15,20,25,30 11 * * 3"
     - cron: "0,5,10,15,20,25,30 12 * * 3"
-  workflow_dispatch:  # 允许你手动点击按钮立即运行一次，方便测试
+  workflow_dispatch:  # 允许手动点击按钮立即运行，方便测试
 
 jobs:
   monitor:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write  # 授予写入权限，解决 403 报错
 
     steps:
       - name: Checkout repository
