@@ -7,7 +7,7 @@ import requests
 from playwright.async_api import async_playwright
 
 SENDKEY = os.environ["SERVERCHAN_SENDKEY"]
-TARGET_DATE = "2027-05-07"  # 目标日期，用于日志和推送标题
+TARGET_DATE = "2026-12-09"  # 目标日期，用于日志和推送标题
 STATE_FILE = "last_state.json"
 
 # Vivaticket 日历页面的目标 URL
