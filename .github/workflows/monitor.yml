@@ -1,0 +1,48 @@
+name: Cenacolo 2027-05-07 Ticket Monitor
+
+on:
+  schedule:
+    # 平时：每5分钟一次（GitHub允许的最小间隔）
+    - cron: "*/5 * * * *"
+    # 每周三米兰时间11:30–13:30加密监控（UTC 10:30–12:30，夏令时）
+    - cron: "30,35,40,45,50,55 10 * * 3"
+    - cron: "0,5,10,15,20,25,30 11 * * 3"
+    - cron: "0,5,10,15,20,25,30 12 * * 3"
+  workflow_dispatch:  # 允许你手动点击按钮立即运行一次，方便测试
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install playwright requests
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run monitor
+        env:
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+        run: python monitor.py
+
+      - name: Persist state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add last_state.json || true
+          if git diff --cached --quiet; then
+            echo "No state change to commit."
+          else
+            git commit -m "update availability state [skip ci]"
+            git push
+          fi
